@@ -1,17 +1,17 @@
 [component]
 name = "SigmaOS-allocators"
 tier = 2
-stability = "scaffold"
+stability = "beta"
 language = "rust"
 license = "GPL-3.0-or-later"
-description = "SigmaOS SigmaOS-allocators component"
+description = "Low-level Rust memory allocation primitives: buddy frame allocator + slab object caches"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["buddy-allocator", "slab-allocator", "memory-primitives"]
 depends_on = []
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "Beta"
+test_evidence = "16 tests green; CLI e2e verified (buddy full-merge after fragmentation, slab write/read-back/all-free, honest exhaustion errors)"
+next_milestone = "Typed slab wrappers, per-CPU caches, NUMA zones, global_allocator shim"

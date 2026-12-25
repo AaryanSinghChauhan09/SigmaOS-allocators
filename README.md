@@ -1,29 +1,73 @@
 # SigmaOS-allocators
 
-SigmaOS SigmaOS-allocators component
+Low-level Rust memory allocation primitives for SigmaOS: a buddy
+frame allocator and slab object caches. Mechanism only — callers map
+frame indices / slab pointers to real memory.
 
-- **Category:** System Services
+- **Category:** Developer Tools
 - **Engine:** allocators
 - **Tier:** 2
 - **Language:** Rust
-- **Provides:** component
+- **Provides:** buddy allocator, slab caches
 
-Part of the [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS)
-multi-repository component ecosystem.
+## Buddy allocator
+
+`BuddyAllocator` manages a contiguous range of `2^max_order` frames:
+
+- Free lists per order (`BTreeSet` of block start indices).
+- `alloc(order)` finds the smallest order that fits, splits larger
+  blocks down, and records the allocation.
+- `dealloc(index, order)` validates alignment/ownership, then merges
+  with a free buddy recursively — fully defragmented state returns to
+  a single max-order block.
+- `alloc_frames(n)` rounds up to `ceil(log2(n))`.
+- Errors: `BadTotal` (non-power-of-two size), `OrderTooLarge`,
+  `OutOfMemory`, `BadIndex` (misaligned/out-of-range),
+  `NotAllocated`/`AlreadyAllocated`-class double-free protection via
+  an allocated-block ledger.
+
+## Slab allocator
+
+- `SlabCache`: one size class — `Vec<u8>` arena carved into aligned
+  slots, free list + in-use bitmap (double-frees rejected with
+  `SlabError::DoubleFree`), `max_slabs` cap → `Exhausted`.
+- `SlabSet`: multi-class router — `alloc(size)` picks the smallest
+  aligned class, auto-creates classes on demand, `write`/`read`/
+  `free_any` payload helpers. Pointers are opaque packed `u64`s
+  (`slab_id << 32 | slot`).
+
+## CLI
+
+```sh
+sigmaos-allocators buddy --frames 1024 --json   # deterministic
+    # alloc/free workload; exits 1 unless space fully merges back
+sigmaos-allocators slab --size 48 --count 300 --json
+    # alloc → write pattern → read-back verify → free all
+```
+
+Both emit JSON stats for CI gates and exit non-zero on allocator
+errors or verification failure.
+
+## Honest limits
+
+- No real RAM mapping, no `#[global_allocator]` hook, no NUMA/zone
+  awareness — frame indices and slab pointers are the interface.
+- Slab arenas are zero-initialized `Vec<u8>`; objects are byte
+  payloads (typed wrappers belong to callers).
+- Buddy allocator is single-threaded; callers needing concurrency
+  wrap it in a mutex (mechanism vs policy).
 
 ## Build & Test
 
 ```sh
 cargo build
 cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
 ```
 
-## Contract
-
-This component declares its interface in `COMPONENT.toml`:
-
-- `provides` — capabilities other components may depend on
-- `depends_on` — component names this component requires
+Part of the [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS)
+multi-repository component ecosystem.
 
 ## License
 
