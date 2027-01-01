@@ -23,3 +23,16 @@ Two mechanism-only modules behind one lib; no unsafe, no real-RAM access — ind
 ## 4. Honest limits & scope split
 
 No `#[global_allocator]`, no NUMA/zones, no concurrency (callers wrap in locks). Absorbs `SigmaOS-buddy-allocator` scope (consolidated — its registry entry now points here). Slab payloads are bytes; typed object wrappers are caller-side.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `Beta`
+- **Next milestone:** Typed slab wrappers, per-CPU caches, NUMA zones, global_allocator shim
+- **Test evidence:** 16 tests green; CLI e2e verified (buddy full-merge after fragmentation, slab write/read-back/all-free, honest exhaustion errors)
+- Declared next milestone: Typed slab wrappers, per-CPU caches, NUMA zones, global_allocator shim
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
