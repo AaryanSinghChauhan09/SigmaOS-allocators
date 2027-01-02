@@ -1,6 +1,7 @@
 ## SigmaOS-allocators
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-allocators — Development Plan
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-allocators — Regression Matrix
 - [SIGMAOS-ALLOCATORS_Wiki](SIGMAOS-ALLOCATORS_Wiki.md) — SigmaOS-SigmaOS-allocators Component Wiki
 
