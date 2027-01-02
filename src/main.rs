@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 //! sigmaos-allocators — allocator smoke/verification CLI.
 //!
 //!   buddy --frames N [--ops N] [--json]   run a deterministic
